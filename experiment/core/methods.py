@@ -363,6 +363,10 @@ def _call_llm(messages, schema, timeout):
     if USE_FORMAT:
         # Ollama constrains decoding to the schema, so the answer is valid JSON by construction.
         req["format"] = schema.model_json_schema()
+    else:
+        # A model that has not closed its JSON after 1,024 tokens never will; without a cap
+        # Qwen3 kept writing until the 300-second timeout.
+        req["options"]["num_predict"] = 1024
     if LLM_MODEL not in _no_think:
         req["think"] = False  # qwen3 thinking = minutes per call on this GPU; see the notebook
     r = requests.post(OLLAMA, timeout=timeout, json=req)
