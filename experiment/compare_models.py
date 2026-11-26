@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from core.metrics import holm, macro_f1, mcnemar_exact
 
 RUNS = Path(__file__).resolve().parent / "runs"
-LLM_CONDITIONS = ["M1", "M2", "M3", "M4"]
+LLM_CONDITIONS = ["M1", "M2", "M3", "M4", "M5"]
 
 
 def run_info(folder):

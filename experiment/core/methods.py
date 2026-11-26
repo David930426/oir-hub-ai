@@ -16,6 +16,8 @@ few-shot exemplars, which also come from dev.
     M2  LLM + top-5 cosine candidates   <- what the OIR Hub router does
     M3  M2 + one dev exemplar per class
     M4  cascade: confident deterministic rule, otherwise M2
+    B5  type gate + B3: results lists, numbered lectures and job posts are NEW, else BM25
+    M5  type gate + M2: the same gate, else the LLM with candidates
 """
 
 import difflib
@@ -480,9 +482,29 @@ class Cascade(Method):
         label, target, info = self.llm.predict(case, sig)
         return label, target, {**info, "escalated": True}
 
+NEW_TYPES = re.compile(r"錄取名單|獲獎名單|獲獎公告|甄選結果|錄取結果|錄取公告|遞補結果|結果公告|放榜|獎助結果|系列之|徵才|誠徵|約聘")
+
+class TypeGate(Method):
+    """Rubric rule first: a results list, numbered lecture or job posting is NEW whatever it
+    resembles; every other document goes to the wrapped method."""
+
+    def __init__(self, name, inner):
+        self.name, self.inner, self.uses_llm = name, inner, inner.uses_llm
+
+    def tune(self, dev, gold, sig):
+        self.inner.tune(dev, gold, sig)
+
+    def predict(self, case, sig):
+        title = case["query"]["title"]
+        if NEW_TYPES.search(title) and "志工" not in title:
+            return N, None, {"gated": True}
+        label, target, info = self.inner.predict(case, sig)
+        return label, target, {**info, "gated": False}
 
 def all_methods():
     m2 = LLM("M2 LLM + candidates")
     return [Majority(), Metadata(), Cosine(), BM25(), Reranker(),
+            TypeGate("B5 type gate + BM25", BM25()),
             LLM("M1 LLM zero-shot", with_kb=False), m2,
-            LLM("M3 LLM + few-shot", shots=1), Cascade(LLM("M2 LLM + candidates"))]
+            LLM("M3 LLM + few-shot", shots=1), Cascade(LLM("M2 LLM + candidates")),
+            TypeGate("M5 type gate + LLM", LLM("M2 LLM + candidates"))]
