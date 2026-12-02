@@ -1,0 +1,11 @@
+{
+  "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
+  "cpu_cores": "4 cores / 8 threads",
+  "ram_gb": 23.7,
+  "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 8192 MiB, 592.00",
+  "os": "Windows 11 (10.0.26320)",
+  "python": "3.12.10",
+  "torch_cuda": true,
+  "ollama": "0.40.18",
+  "recorded": "2026-12-02T21:59:30"
+}

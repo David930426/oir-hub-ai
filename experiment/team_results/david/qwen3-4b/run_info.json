@@ -1,0 +1,5 @@
+{
+  "model": "qwen3:4b",
+  "copied_existing_run": true,
+  "run_folder": "20261125_233711_qwen3-4b"
+}

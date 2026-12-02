@@ -1,0 +1,5 @@
+{
+  "model": "llama3.2:3b",
+  "copied_existing_run": true,
+  "run_folder": "20261126_115738_llama3.2-3b"
+}
