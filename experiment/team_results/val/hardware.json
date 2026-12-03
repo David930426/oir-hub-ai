@@ -1,0 +1,16 @@
+{
+  "cpu": "Apple M4",
+  "cpu_cores": "10 cores / 10 threads",
+  "ram_gb": 24.0,
+  "gpu": "Apple Silicon GPU (Metal, shares the RAM)",
+  "os": "Darwin 24.5.0 (Darwin Kernel Version 24.5.0: Tue Apr 22 19:54:43 PDT 2025; root:xnu-11417.121.6~2/RELEASE_ARM64_T8132)",
+  "python": "3.14.6",
+  "torch_cuda": false,
+  "ollama": "0.40.19\nWarning: client version is 0.40.10",
+  "recorded": "2026-12-03T16:52:19",
+  "ollama_ps": {
+    "qwen3:4b": "NAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nqwen3:4b    359d7dd4bcda    5.1 GB    100% GPU     16384      llamacpp    3 minutes from now",
+    "phi4-mini": "NAME                ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nphi4-mini:latest    78fad5d182a7    4.8 GB    100% GPU     16384      llamacpp    3 minutes from now",
+    "llama3.2:3b": "NAME           ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL              \nllama3.2:3b    a80c4f17acd5    4.1 GB    100% GPU     16384      llamacpp    3 minutes from now"
+  }
+}
