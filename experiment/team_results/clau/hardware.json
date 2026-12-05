@@ -1,0 +1,14 @@
+{
+  "cpu": "12th Gen Intel(R) Core(TM) i7-12650H",
+  "cpu_cores": "10 cores / 16 threads",
+  "ram_gb": 15.6,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, 592.00",
+  "os": "Windows 10 (10.0.26300)",
+  "python": "3.11.5",
+  "torch_cuda": false,
+  "ollama": "0.40.19",
+  "recorded": "2026-12-03T22:19:45",
+  "ollama_ps": {
+    "qwen3:4b": "NAME        ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL                   \nqwen3:4b    359d7dd4bcda    5.4 GB    56%/44% CPU/GPU    16384      llamacpp    About a minute from now"
+  }
+}
