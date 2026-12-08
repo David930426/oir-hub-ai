@@ -160,6 +160,9 @@ def main():
     (OUT / name).mkdir(parents=True, exist_ok=True)
     hw = hardware()
     print(json.dumps(hw, indent=2, ensure_ascii=False))
+    old = OUT / name / "hardware.json"
+    if old.exists():  # a second run with other models keeps where the earlier models ran
+        hw["ollama_ps"] = json.loads(old.read_text(encoding="utf-8")).get("ollama_ps", {})
 
     if not args.copy_existing:
         if not all(sh(["ollama", "show", m]) for m in models):
