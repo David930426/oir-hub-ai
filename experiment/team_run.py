@@ -89,13 +89,72 @@ def save(name, model, run, info):
     print(f"   saved -> {dest.relative_to(ROOT)}")
 
 
+# ---------------------------------------------------------------- same data on every laptop
+#
+# The input files (data/files/) are not in git: every laptop downloads them. One teammate's
+# laptop once kept input files from an older build of the cases, so 18 of the 120 test cases
+# read a different document and every method, the rules included, scored differently. These
+# checks stop a run before that can happen again.
+
+TRACKED = ["experiment/data/cases_oir.jsonl", "experiment/data/files_manifest.jsonl",
+           "experiment/data/oir_news.jsonl", LABELS]
+FINGERPRINT = EXP / "data" / "files_fingerprint.json"
+FIX = ("Fix (run in the oir-hub-ai folder), then start team_run.py again:\n"
+       "  git checkout -- experiment/data\n"
+       "  delete the folder experiment/data/files   (it is downloaded again)\n"
+       "  delete the folder experiment/team_results/<your name>")
+
+
+def check_data_unchanged():
+    changed = sh(["git", "status", "--porcelain", "--", *TRACKED])
+    if changed:
+        sys.exit("STOP: the experiment's data files differ from the team's version:\n"
+                 f"{changed}\n(Did you run scrape_oir.py or build_cases.py? Teammates must not.)\n{FIX}")
+
+
+def fingerprints():
+    sys.path.insert(0, str(EXP))
+    from core import corpus as C
+    import hashlib
+    out = {}
+    for line in (EXP / "data" / "files_manifest.jsonl").open(encoding="utf-8"):
+        m = json.loads(line)
+        title, text = C.read_file(EXP / "data" / m["file"])
+        out[m["case_id"]] = {"title": title, "text_md5": hashlib.md5(text.encode("utf-8")).hexdigest(),
+                             "chars": len(text)}
+    return out
+
+
+def check_inputs():
+    """Every input file must have the same title as on the reference laptop; the text may differ
+    a little (PDF text extraction can vary between library versions), which is only reported."""
+    if not FINGERPRINT.exists():
+        print("(no files_fingerprint.json in the repo - input files not checked)")
+        return
+    ref = json.loads(FINGERPRINT.read_text(encoding="utf-8"))
+    mine = fingerprints()
+    wrong = [c for c in ref if c not in mine or mine[c]["title"] != ref[c]["title"]]
+    if wrong:
+        lines = "\n".join(f"  {c}: expected '{ref[c]['title']}', found '{mine.get(c, {}).get('title', 'missing')}'"
+                          for c in wrong[:10])
+        sys.exit(f"STOP: {len(wrong)} input files are not the team's files:\n{lines}\n{FIX}")
+    text_diff = [c for c in ref if mine[c]["text_md5"] != ref[c]["text_md5"]]
+    print(f"== input files checked: all {len(ref)} titles match"
+          + (f"; {len(text_diff)} texts differ slightly (PDF reader version) - fine" if text_diff else ""))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--name", required=True, help="your name, lowercase, e.g. clau")
     ap.add_argument("--models", default=",".join(MODELS))
     ap.add_argument("--copy-existing", action="store_true",
                     help="do not run; save the newest run of each model that is already in experiment/runs")
+    ap.add_argument("--make-fingerprint", action="store_true",
+                    help="reference laptop only: record every input file's title and text in data/files_fingerprint.json")
     args = ap.parse_args()
+    if args.make_fingerprint:
+        FINGERPRINT.write_text(json.dumps(fingerprints(), indent=1, ensure_ascii=False), encoding="utf-8")
+        sys.exit(f"wrote {FINGERPRINT.relative_to(ROOT)} - commit it")
     name = re.sub(r"[^\w-]+", "", args.name.lower())
     models = [m.strip() for m in args.models.split(",") if m.strip()]
     (OUT / name).mkdir(parents=True, exist_ok=True)
@@ -106,10 +165,13 @@ def main():
         if not all(sh(["ollama", "show", m]) for m in models):
             missing = [m for m in models if not sh(["ollama", "show", m])]
             sys.exit(f"Ollama does not have {', '.join(missing)} yet - run: ollama pull {missing[0]}  (see TEAM_GUIDE.md)")
+        check_data_unchanged()
         manifest = [json.loads(l) for l in (EXP / "data" / "files_manifest.jsonl").open(encoding="utf-8")]
         if not all((EXP / "data" / m["file"]).exists() for m in manifest):
             print("== downloading the 200 input files (first time only)")
             subprocess.run([sys.executable, "experiment/fetch_files.py"], cwd=ROOT, check=True)
+            check_data_unchanged()  # fetch_files rewrites the manifest
+        check_inputs()
 
     for model in models:
         if args.copy_existing:

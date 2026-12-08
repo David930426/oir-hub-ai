@@ -78,6 +78,27 @@ def main():
     if ran_on:
         L += ["", "Where the model ran (from `ollama ps`): " + "; ".join(ran_on) + "."]
 
+    # The rule methods (B0-B5) do not use the LLM: on the same input files they give the same
+    # answers on every laptop. If they differ, that laptop read different inputs, and its LLM
+    # accuracy is not comparable either (its speed still is).
+    ref_any = next((data[k] for k in data if k[0] == args.reference), None)
+    bad = {}
+    if ref_any:
+        for (n, m), rows in data.items():
+            diff = sum(1 for (c, cid), v in rows.items() if c.startswith("B") and (c, cid) in ref_any
+                       and v["answer"] != ref_any[c, cid]["answer"])
+            if diff:
+                bad[n, m] = diff
+    L += ["", "## Data check\n"]
+    if bad:
+        L += [f"**Not comparable:** the rule methods (B0-B5) give different answers than on {args.reference}'s "
+              "laptop, so these runs read different input files. Their accuracy and reproducibility rows below "
+              "must not be used; their speed can be. Fix: see TEAM_GUIDE.md, 'If team_run.py stops'.\n",
+              *[f"- {n} / {m}: {k} rule answers differ" for (n, m), k in sorted(bad.items())]]
+    else:
+        L.append(f"OK: the rule methods (B0-B5) give the same answers on every laptop as on {args.reference}'s, "
+                 "so all laptops read the same input files.")
+
     for m in models:
         who = [n for n in names if (n, m) in data]
         L += ["", f"## 2 Accuracy - {m}\n", "| method | " + " | ".join(who) + " |", "|---|" + "---|" * len(who)]

@@ -89,6 +89,34 @@ downloads the 200 input files and two search models (about 3 GB).
   made are saved and skipped.
 - Don't run other heavy programs (games, video editing) at the same time. They change the speed numbers.
 
+## If team_run.py stops with "STOP: ... not the team's files"
+
+Before running, `team_run.py` checks that your 200 input files are exactly the team's (it compares
+every file's title with `experiment/data/files_fingerprint.json`). If you had an older copy of the
+project, or ran `scrape_oir.py` / `build_cases.py` yourself, some inputs differ and every result,
+even the rule methods B0–B5, would be wrong. Fix it like this:
+
+**Windows:**
+```powershell
+git pull
+git checkout -- experiment/data
+Remove-Item -Recurse -Force experiment\data\files
+Remove-Item -Recurse -Force experiment\team_results\<your name>
+.venv\Scripts\python experiment\team_run.py --name <your name>
+```
+**Mac:**
+```bash
+git pull
+git checkout -- experiment/data
+rm -rf experiment/data/files
+rm -rf experiment/team_results/<your name>
+.venv/bin/python experiment/team_run.py --name <your name>
+```
+
+The files are downloaded again. Answers that are still valid are reused from your cache, so it is
+faster than the first time. **Never run `scrape_oir.py`, `build_cases.py` or `fetch_files.py` by
+hand.** `team_run.py` does everything that is needed.
+
 ## Step 6: send your results (commit)
 
 The script saves everything in **`experiment/team_results/<your name>/`**:
