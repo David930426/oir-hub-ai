@@ -6,9 +6,10 @@
   "os": "Windows 10 (10.0.26300)",
   "python": "3.11.5",
   "torch_cuda": false,
-  "ollama": "0.40.19",
-  "recorded": "2026-12-03T22:19:45",
+  "ollama": "0.40.21",
+  "recorded": "2026-12-09T00:15:31",
   "ollama_ps": {
-    "qwen3:4b": "NAME        ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL                   \nqwen3:4b    359d7dd4bcda    5.4 GB    56%/44% CPU/GPU    16384      llamacpp    About a minute from now"
+    "phi4-mini": "NAME                ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL                   \nphi4-mini:latest    78fad5d182a7    5.3 GB    57%/43% CPU/GPU    16384      llamacpp    About a minute from now",
+    "llama3.2:3b": "NAME           ID              SIZE      PROCESSOR          CONTEXT    RUNNER      UNTIL                   \nllama3.2:3b    a80c4f17acd5    4.4 GB    46%/54% CPU/GPU    16384      llamacpp    About a minute from now"
   }
 }
