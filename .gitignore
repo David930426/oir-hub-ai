@@ -71,6 +71,9 @@ experiment/data/cache/
 experiment/data/oir_news.csv
 # run.py output, one folder per run
 experiment/runs/
+# the web demo's own library changes and uploaded files
+experiment/data/demo_kb_changes.jsonl
+experiment/data/demo_uploads/
 # labeling pages are built by build_cases.py from the template
 experiment/labeling/annotate_*.html
 !experiment/labeling/annotate_template.html

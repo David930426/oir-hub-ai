@@ -1,0 +1,58 @@
+[
+ {
+  "case_id": "oir-200",
+  "why": "A new edition of a yearly scholarship (real PDF)",
+  "file": "files/oir-200/教育部辦理_114年波蘭政府獎學金甄選簡章.pdf",
+  "date": "2025-02-18",
+  "kind": "attachment-pdf",
+  "gold": "UPDATE",
+  "gold_target": "oir-1027|oir-842",
+  "b4": {
+   "label": "UPDATE",
+   "target": "oir-1082",
+   "correct": false
+  }
+ },
+ {
+  "case_id": "oir-154",
+  "why": "A results list: the type gate says NEW",
+  "file": "files/oir-154/2023大陸地區暑期活動錄取結果_0601大連理工大學浪漫之旅.pdf",
+  "date": "2023-06-02",
+  "kind": "attachment-pdf",
+  "gold": "NEW",
+  "gold_target": "",
+  "b4": {
+   "label": "REDUNDANT",
+   "target": "oir-887",
+   "correct": false
+  }
+ },
+ {
+  "case_id": "oir-016",
+  "why": "A program never announced before (real PDF)",
+  "file": "files/oir-016/貝里斯英語課程獎學金計畫申請說明.pdf",
+  "date": "2022-12-16",
+  "kind": "attachment-pdf",
+  "gold": "NEW",
+  "gold_target": "",
+  "b4": {
+   "label": "UPDATE",
+   "target": "oir-221",
+   "correct": false
+  }
+ },
+ {
+  "case_id": "oir-151",
+  "why": "The same announcement posted again",
+  "file": "files/oir-151/112年學年度第2學期教育部補助大學校院學生出國參加國際性學術技藝能競賽.md",
+  "date": "2024-05-01",
+  "kind": "bulletin-md",
+  "gold": "REDUNDANT",
+  "gold_target": "oir-938",
+  "b4": {
+   "label": "REDUNDANT",
+   "target": "oir-938",
+   "correct": true
+  }
+ }
+]

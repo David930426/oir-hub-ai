@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OIR Announcement Admin · Demo</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --ink: #1c2430; --muted: #5d6b7c; --line: #e1e6ed;
+    --accent: #1f5fa8; --accent-soft: #e8f0fa;
+    --update: #1f5fa8; --update-soft: #e6effa;
+    --new: #1d7a46; --new-soft: #e4f4ea;
+    --red: #9a5b00; --red-soft: #fdf1dc;
+    --bad: #b3261e; --bad-soft: #fbe9e7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif; }
+  header { background: #14213d; color: #fff; padding: 14px 28px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 600; }
+  header .sub { color: #b9c4d6; font-size: 13px; }
+  header .right { margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  header select { font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px; border: 0; }
+  header label { font-size: 13px; color: #b9c4d6; display: flex; gap: 8px; align-items: center; }
+  .pill { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.12); white-space: nowrap; }
+  .pill.ok::before { content: "●"; color: #5ad48a; margin-right: 6px; }
+  .pill.off::before { content: "●"; color: #ff7a6e; margin-right: 6px; }
+  nav { background: #fff; border-bottom: 1px solid var(--line); padding: 0 28px; display: flex; gap: 4px; }
+  nav button { font: inherit; font-weight: 600; background: none; border: 0; padding: 12px 16px; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; }
+  nav button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  nav .count { font-size: 12px; background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 24px 60px; display: grid; gap: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+          background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; flex: none; }
+  .card.done .step { background: var(--new); }
+  .muted { color: var(--muted); }
+  .small { font-size: 13px; }
+  .hidden { display: none !important; }
+
+  .stepper { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .stepper div { flex: 1; padding: 10px 12px; font-size: 14px; color: #9aa6b4; text-align: center; border-right: 1px solid var(--line); }
+  .stepper div:last-child { border-right: 0; }
+  .stepper div.now { color: var(--accent); font-weight: 700; background: var(--accent-soft); }
+  .stepper div.done { color: var(--new); }
+  .stepper div.done::before { content: "✓ "; }
+  .stepper div.done, .stepper div.can { cursor: pointer; }
+  .stepper div.can { color: var(--accent); }
+  .stepper div.done:hover, .stepper div.can:hover { background: #f3f6fa; }
+  .navrow { display: flex; justify-content: space-between; gap: 10px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .navrow .r { display: flex; gap: 10px; margin-left: auto; }
+
+  .examples { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .ex { text-align: left; border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff;
+        cursor: pointer; font: inherit; color: inherit; display: grid; gap: 3px; }
+  .ex:hover { border-color: #9db8db; }
+  .ex.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .ex .t { font-weight: 600; font-size: 14px; word-break: break-all; }
+  .ex .w { font-size: 12px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 6px; background: #eef1f5; color: var(--muted); margin-right: 4px; }
+  .tag.sample { background: #fff3d6; color: #8a5a00; }
+  .group { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin: 10px 0 6px; }
+
+  .drop { margin-top: 12px; border: 1.5px dashed #b9c6d6; border-radius: 10px; padding: 16px; text-align: center; color: var(--muted); cursor: pointer; }
+  .drop.sel { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
+  .drop.over { background: #eef4fb; }
+  .controls { margin-top: 14px; display: flex; gap: 18px; align-items: end; flex-wrap: wrap; }
+  .controls label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  input[type=date], input[type=text], select, textarea { font: inherit; padding: 7px 10px; border: 1px solid #c8d1dc; border-radius: 8px; background: #fff; }
+  .check { display: flex !important; align-items: center; gap: 8px; padding-bottom: 8px; }
+  button.primary { font: inherit; font-weight: 600; padding: 9px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+  button.primary:disabled { background: #9fb3cc; cursor: default; }
+  button.green { background: var(--new); }
+  button.ghost { font: inherit; padding: 8px 16px; border: 1px solid #c8d1dc; border-radius: 8px; background: #fff; cursor: pointer; }
+  button.ghost:disabled { color: #a9b3bf; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+  .progress { margin-top: 14px; padding: 12px 16px; border-radius: 10px; background: #f7f9fc; border: 1px solid var(--line); }
+  .progress ol { margin: 0; padding-left: 20px; }
+  .progress li { color: #9aa6b4; }
+  .progress li.now { color: var(--ink); font-weight: 600; }
+  .progress li.done { color: var(--new); }
+  .error { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--bad-soft); color: var(--bad); }
+
+  .verdict { display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start; }
+  .badge { font-size: 24px; font-weight: 700; padding: 12px 20px; border-radius: 12px; min-width: 180px; text-align: center; }
+  .badge.UPDATE, .lbl.UPDATE { background: var(--update-soft); color: var(--update); }
+  .badge.NEW, .lbl.NEW { background: var(--new-soft); color: var(--new); }
+  .badge.REDUNDANT, .lbl.REDUNDANT { background: var(--red-soft); color: var(--red); }
+  .badge small { display: block; font-size: 13px; font-weight: 500; margin-top: 2px; }
+  .lbl { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
+  .target { margin-top: 8px; padding: 10px 14px; border-left: 4px solid var(--update); background: #f7f9fc; border-radius: 4px; }
+  .reason { margin-top: 10px; color: #334155; font-style: italic; }
+  .meta { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .meta span { font-size: 13px; padding: 3px 10px; border-radius: 6px; background: #eef1f5; color: #3b4756; }
+  .gate { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: var(--new-soft); color: #1e4d33; }
+  .key { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
+  .ok { color: var(--new); font-weight: 600; }
+  .no { color: var(--bad); font-weight: 600; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  pre.preview { white-space: pre-wrap; background: #f7f9fc; border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 13px/1.6 "Microsoft JhengHei", system-ui, sans-serif; max-height: 260px; overflow: auto; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid #eef1f5; vertical-align: top; font-size: 14px; }
+  tr.hit td { background: #eaf2fc; }
+  tr.hit td:first-child { box-shadow: inset 4px 0 0 var(--update); }
+  .cand { display: inline-block; min-width: 28px; text-align: center; font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); }
+  .doc .id { font-size: 12px; color: var(--muted); }
+  .flag { font-size: 12px; font-weight: 600; color: var(--update); margin-left: 6px; }
+  .st { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; white-space: nowrap; }
+  .st.cur { background: #eef1f5; color: #3b4756; }
+  .st.rep { background: #f1f1f1; color: #8a8f96; }
+  .st.pub { background: var(--new-soft); color: var(--new); }
+  .bars { display: grid; gap: 2px; min-width: 160px; }
+  .bar { display: grid; grid-template-columns: 52px 1fr 34px; gap: 6px; align-items: center; font-size: 11px; color: var(--muted); }
+  .bar i { display: block; height: 6px; border-radius: 3px; background: #dfe6ef; position: relative; overflow: hidden; }
+  .bar i b { position: absolute; inset: 0 auto 0 0; background: #6f94c4; border-radius: 3px; }
+
+  .question { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+  .choices { display: flex; gap: 10px; flex-wrap: wrap; margin: 10px 0; }
+  .choice { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 14px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .choice:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+  .confirmed { padding: 10px 14px; border-radius: 8px; background: var(--new-soft); color: #1e4d33; }
+
+  .editor { display: grid; gap: 10px; margin-top: 12px; }
+  .editor input[type=text] { font-size: 17px; font-weight: 600; width: 100%; }
+  .editor textarea { width: 100%; min-height: 280px; font: 15px/1.7 "Microsoft JhengHei", "Segoe UI", sans-serif; resize: vertical; }
+  .writing { color: var(--accent); font-size: 14px; }
+  .writing::after { content: "▋"; animation: blink 1s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .langtabs { display: flex; gap: 0; border-bottom: 1px solid var(--line); margin-top: 6px; }
+  .langtabs button { font: inherit; background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 16px; cursor: pointer; color: var(--muted); font-weight: 600; }
+  .langtabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .langtabs .st { margin-left: 6px; }
+  .vhead { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 14px; text-transform: uppercase; letter-spacing: .5px; }
+  .warn { font-size: 13px; padding: 8px 12px; border-radius: 8px; background: #fff7e6; color: #7a5300; }
+  .plan { padding: 12px 16px; border-radius: 10px; background: #f7f9fc; border: 1px solid var(--line); display: grid; gap: 6px; }
+  .success { margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--new-soft); color: #1e4d33; }
+
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { background: #f7f9fc; border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; }
+  .stat b { font-size: 22px; display: block; }
+  .bl { display: grid; gap: 6px; }
+  .bi { display: grid; grid-template-columns: 96px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; }
+  .bi:hover { border-color: #9db8db; }
+  .bi.pub { border-color: #8fd0a8; background: #f3fbf6; }
+  .bi.rep .tt { text-decoration: line-through; color: #8a8f96; }
+  .bi.flash { animation: flash 2.4s ease-out; }
+  @keyframes flash { 0% { box-shadow: 0 0 0 4px #5ad48a; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  .bi .d { font-size: 13px; color: var(--muted); }
+  .bi .by { font-size: 12px; color: var(--muted); }
+  .modal { position: fixed; inset: 0; background: rgba(20, 33, 61, .45); display: grid; place-items: center; padding: 20px; z-index: 5; }
+  .modal .box { background: #fff; border-radius: 12px; max-width: 760px; width: 100%; max-height: 85vh; overflow: auto; padding: 22px 26px; }
+  .modal pre { white-space: pre-wrap; font: 15px/1.7 "Microsoft JhengHei", "Segoe UI", sans-serif; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>OIR Announcement Admin</h1>
+    <div class="sub">東海大學國際教育合作處 · 公告管理 Demo · 以大型語言模型判斷國際處公告之更新關係並維護知識庫</div>
+  </div>
+  <div class="right">
+    <label>Language model <select id="model"></select></label>
+    <span class="pill" id="pOllama">Ollama …</span>
+  </div>
+</header>
+<nav>
+  <button class="on" id="tabNew">New announcement</button>
+  <button id="tabBoard">Announcement board <span class="count hidden" id="nChanged"></span></button>
+</nav>
+
+<main id="pageNew">
+  <div class="stepper" id="stepper">
+    <div data-s="1">1 Upload</div><div data-s="2">2 Check</div><div data-s="3">3 Confirm</div><div data-s="4">4 Write</div><div data-s="5">5 Publish</div>
+  </div>
+
+  <section class="card" id="c1">
+    <h2><span class="step">1</span>Upload the new document</h2>
+    <div class="muted small">The file the office received: a PDF or Word guideline, a poster text, or a notice. It is compared with every earlier announcement.</div>
+    <div id="exampleList"></div>
+    <div class="drop" id="drop">
+      <input type="file" id="file" accept=".pdf,.docx,.odt,.txt,.md" hidden>
+      <span id="dropText"><b>Upload a document</b> — click or drop a PDF, Word (.docx/.odt), .txt or .md file here</span>
+    </div>
+    <div class="controls">
+      <label>Date of the document (only earlier announcements are searched)<input type="date" id="date"></label>
+      <label class="check"><input type="checkbox" id="fresh"> Ask the model again (do not reuse a saved answer)</label>
+      <button class="primary" id="go" disabled>Check against the announcements</button>
+    </div>
+    <div class="progress hidden" id="progress">
+      <ol>
+        <li>Read the document's text</li>
+        <li>Search the announcements (meaning · words · title)</li>
+        <li>Type gate: results list, lecture of a series, or job posting?</li>
+        <li id="askStep">Ask the language model to compare with the top 5</li>
+      </ol>
+      <div class="small muted" id="timer"></div>
+    </div>
+    <div class="error hidden" id="err1"></div>
+  </section>
+
+  <section class="card hidden" id="c2">
+    <h2><span class="step">2</span>What the system found</h2>
+    <div class="verdict">
+      <div class="badge" id="badge"></div>
+      <div>
+        <div id="what"></div>
+        <div id="targetBox"></div>
+        <div class="gate hidden" id="gate"></div>
+        <div class="reason" id="reason"></div>
+        <div class="meta" id="meta"></div>
+      </div>
+    </div>
+    <div class="key hidden" id="key"></div>
+    <details><summary>Show the document's text</summary><pre class="preview" id="preview"></pre></details>
+    <h3 style="font-size:15px;margin:18px 0 6px">Related announcements and their status</h3>
+    <div class="muted small" id="relNote" style="margin-bottom:6px"></div>
+    <table>
+      <thead><tr><th>#</th><th>Read by model</th><th>Date</th><th>Announcement</th><th>Status</th><th>Similarity</th></tr></thead>
+      <tbody id="rel"></tbody>
+    </table>
+    <div class="navrow"><button class="ghost" onclick="go(1)">← Back: upload</button><div class="r"><button class="primary" onclick="go(3)">Next: confirm →</button></div></div>
+  </section>
+
+  <section class="card hidden" id="c3">
+    <h2><span class="step">3</span>Confirm the decision</h2>
+    <div id="askBox">
+      <div class="question" id="question"></div>
+      <div class="row">
+        <button class="primary green" id="yes">Yes, this is correct</button>
+        <button class="ghost" id="no">No, let me correct it</button>
+      </div>
+      <div class="hidden" id="fixBox" style="margin-top:14px">
+        <div class="small muted">The correct status:</div>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="lab" value="UPDATE"> <span class="lbl UPDATE">UPDATE</span> replaces an earlier announcement</label>
+          <label class="choice"><input type="radio" name="lab" value="NEW"> <span class="lbl NEW">NEW</span> nothing earlier covers it</label>
+          <label class="choice"><input type="radio" name="lab" value="REDUNDANT"> <span class="lbl REDUNDANT">REDUNDANT</span> already posted</label>
+        </div>
+        <div id="tgtRow" class="hidden" style="margin-bottom:12px">
+          <div class="small muted" id="tgtLabel">Which announcement does it replace?</div>
+          <select id="tgt" style="max-width:100%"></select>
+        </div>
+        <button class="primary" id="confirmFix">Confirm</button>
+      </div>
+    </div>
+    <div class="confirmed hidden" id="confirmedBox"></div>
+    <div class="row hidden" id="redundantEnd" style="margin-top:12px"><button class="ghost" id="restart1">Check another document</button></div>
+    <div class="navrow"><button class="ghost" onclick="go(2)">← Back: what the system found</button></div>
+  </section>
+
+  <section class="card hidden" id="c4">
+    <h2><span class="step">4</span>Write the announcement</h2>
+    <div class="small muted">Write the Chinese version, the English version, or both. Both are published together as one announcement.</div>
+    <div class="langtabs">
+      <button class="on" data-lang="zh">繁體中文 <span class="st cur" id="stzh">empty</span></button>
+      <button data-lang="en">English <span class="st cur" id="sten">empty</span></button>
+    </div>
+    <div class="editor">
+      <div class="row">
+        <button class="primary" id="write">Write a draft</button>
+        <span class="writing hidden" id="writing"></span>
+      </div>
+      <div data-ed="zh">
+        <input type="text" id="title_zh" placeholder="中文標題，例如：公告║…">
+        <textarea id="body_zh" placeholder="中文內容會出現在這裡，也可以自己輸入或修改。" style="margin-top:10px"></textarea>
+      </div>
+      <div data-ed="en" class="hidden">
+        <input type="text" id="title_en" placeholder="English title, e.g. Announcement | …">
+        <textarea id="body_en" placeholder="The English text appears here. You can also write or edit it yourself." style="margin-top:10px"></textarea>
+      </div>
+      <div class="warn">The model is told to use only facts from the document, but always check dates, places and links before publishing.</div>
+    </div>
+    <div class="error hidden" id="err4"></div>
+    <div class="navrow"><button class="ghost" onclick="go(3)">← Back: confirm</button>
+      <div class="r"><span class="small muted" id="draftMsg" style="align-self:center"></span><button class="primary" id="next4" onclick="go(5)" disabled>Next: publish →</button></div></div>
+  </section>
+
+  <section class="card hidden" id="c5">
+    <h2><span class="step">5</span>Publish</h2>
+    <div class="plan" id="plan"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary green" id="publish">Publish announcement</button>
+      <span class="small muted" id="pubMsg"></span>
+    </div>
+    <div class="success hidden" id="success"></div>
+    <div class="navrow" id="nav5"><button class="ghost" onclick="go(4)">← Back: edit the text</button></div>
+  </section>
+</main>
+
+<main id="pageBoard" class="hidden">
+  <section class="card">
+    <h2>Announcement board</h2>
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin-top:14px">
+      <input type="text" id="q" placeholder="Search titles, e.g. 天普 or 波蘭" style="flex:1;min-width:220px">
+      <button class="ghost" id="undo">Undo last publish</button>
+      <button class="ghost" id="reset">Reset demo</button>
+    </div>
+  </section>
+  <section class="card" id="changedCard">
+    <h2>Changed in this demo</h2>
+    <div class="bl" id="changed"></div>
+  </section>
+  <section class="card">
+    <h2 id="latestTitle">Latest announcements</h2>
+    <div class="bl" id="latest"></div>
+  </section>
+</main>
+
+<div class="modal hidden" id="modal"><div class="box" id="modalBox"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+const S = {};
+let examples = [], samples = [], today = "";
+const SAY = { UPDATE: "replaces an earlier announcement", NEW: "nothing earlier covers this", REDUNDANT: "already posted" };
+
+async function api(path, body, headers) {
+  const opt = body === undefined ? {} : {method: "POST", body: body instanceof Blob ? body : JSON.stringify(body),
+                                         headers: headers || {"Content-Type": "application/json"}};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+let reached = 1, cur = 1;   // furthest step reached, step on screen
+function go(n) {
+  if (n > reached) reached = n;
+  cur = n;
+  for (let k = 1; k <= 5; k++) show("c" + k, k === n);
+  document.querySelectorAll("#stepper div").forEach(d => {
+    const s = +d.dataset.s; d.className = s === n ? "now" : s < n ? "done" : s <= reached ? "can" : "";
+  });
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+document.querySelectorAll("#stepper div").forEach(d => d.onclick = () => { if (+d.dataset.s <= reached) go(+d.dataset.s); });
+function err(id, m) { $(id).textContent = m; show(id, !!m); }
+
+async function init() {
+  const s = await api("/api/status");
+  examples = s.examples; samples = s.samples; today = s.today;
+  $("pOllama").textContent = s.ollama.running ? "Ollama running" : "Ollama not running";
+  $("pOllama").className = "pill " + (s.ollama.running ? "ok" : "off");
+  $("model").innerHTML = s.models.map(m => `<option value="${m}" ${s.ollama.models.includes(m) ? "" : "disabled"}>${m}${m === "qwen3:4b" ? " (best in our tests)" : ""}${s.ollama.models.includes(m) ? "" : " — not pulled"}</option>`).join("");
+  const card = (e, i, kind) => {
+    const name = e.name || e.file.split("/").pop().replace(/\.(pdf|md|docx|odt|txt)$/i, "");
+    const tags = kind === "s" ? `<span class="tag sample">sample</span><span class="tag">today</span>`
+      : `<span class="tag">${e.kind.startsWith("attachment") ? e.kind.split("-")[1].toUpperCase() : "text"}</span><span class="tag">${e.date}</span><span class="tag">${e.case_id}</span>`;
+    return `<button class="ex" data-k="${kind}" data-i="${i}"><span class="t">${esc(name)}</span><span class="w">${esc(e.why)}</span><span>${tags}</span></button>`;
+  };
+  $("exampleList").innerHTML =
+    (samples.length ? `<div class="group">Sample document (dated today)</div><div class="examples">${samples.map((e, i) => card(e, i, "s")).join("")}</div>` : "") +
+    `<div class="group">From our test set (with our answer key)</div><div class="examples">${examples.map((e, i) => card(e, i, "e")).join("")}</div>`;
+  document.querySelectorAll(".ex").forEach(b => b.onclick = () => pick(b));
+  $("date").value = today;
+  go(1);
+  refreshBoard();
+}
+
+function pick(b) {
+  const e = (b.dataset.k === "s" ? samples : examples)[+b.dataset.i];
+  S.chosen = {file: e.file, example: b.dataset.k === "e" ? e : null};
+  $("date").value = e.date;
+  document.querySelectorAll(".ex").forEach(x => x.classList.remove("sel")); $("drop").classList.remove("sel");
+  b.classList.add("sel"); $("go").disabled = false;
+  $("dropText").innerHTML = "<b>Upload a document</b> — click or drop a PDF, Word (.docx/.odt), .txt or .md file here";
+}
+async function upload(f) {
+  err("err1", "");
+  try {
+    const r = await api("/api/upload", f, {"X-Filename": encodeURIComponent(f.name)});
+    S.chosen = {file: r.file, example: null};
+    $("date").value = today;
+    document.querySelectorAll(".ex").forEach(x => x.classList.remove("sel"));
+    $("drop").classList.add("sel"); $("go").disabled = false;
+    $("dropText").innerHTML = `<b>${esc(f.name)}</b> — ready (click to choose another file)`;
+  } catch (e) { err("err1", e.message); }
+}
+$("drop").onclick = () => $("file").click();
+$("file").onchange = () => $("file").files[0] && upload($("file").files[0]);
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]); };
+
+let tick;
+function progress(on) {
+  const items = [...document.querySelectorAll("#progress li")];
+  clearInterval(tick); show("progress", on); if (!on) return;
+  $("askStep").textContent = `Ask ${$("model").value} to compare with the top 5`;
+  const t0 = Date.now(); let k = 0; items.forEach(li => li.className = ""); items[0].className = "now";
+  tick = setInterval(() => {
+    const s = (Date.now() - t0) / 1000, want = s < .6 ? 0 : s < 1.6 ? 1 : s < 2.2 ? 2 : 3;
+    while (k < want) { items[k].className = "done"; k++; items[k].className = "now"; }
+    $("timer").textContent = `${s.toFixed(1)} s`;
+  }, 100);
+}
+function resetAfter(n) {   // forget the steps after n
+  reached = Math.min(reached, n);
+  if (n < 3) { S.decision = S.target = null; show("askBox"); show("fixBox", false); show("confirmedBox", false); show("redundantEnd", false); }
+  if (n < 4) { for (const l of LANGS) { $("title_" + l).value = ""; $("body_" + l).value = ""; } markLangs(); err("err4", ""); $("next4").disabled = true; $("draftMsg").textContent = ""; }
+  if (n < 5) { show("success", false); show("nav5"); $("pubMsg").textContent = ""; $("publish").disabled = false; }
+}
+$("go").onclick = async () => {
+  if (!S.chosen) return;
+  $("go").disabled = true; err("err1", ""); resetAfter(1); progress(true);
+  try {
+    S.check = await api("/api/check", {file: S.chosen.file, date: $("date").value, model: $("model").value, fresh: $("fresh").checked});
+    progress(false); renderCheck(S.check); go(2);
+  } catch (e) { progress(false); err("err1", e.message); }
+  $("go").disabled = false;
+};
+const bar = (n, v) => `<div class="bar"><span>${n}</span><i><b style="width:${Math.max(0, Math.min(1, v)) * 100}%"></b></i><span>${v.toFixed(2)}</span></div>`;
+const tgtOf = id => S.check.related.find(d => d.doc_id === id);
+
+function renderCheck(r) {
+  $("badge").className = "badge " + r.decision;
+  $("badge").innerHTML = `${r.decision}<small>${SAY[r.decision]}</small>`;
+  $("what").innerHTML = `<b>${esc(r.doc.title)}</b> <span class="muted small">(${esc(r.doc.file)} · ${r.doc.chars.toLocaleString()} characters · dated ${r.doc.date})</span>`;
+  const t = r.target && tgtOf(r.target);
+  $("targetBox").innerHTML = t ? `<div class="target">${r.decision === "UPDATE" ? "Replaces" : "Repeats"}: <b>${esc(t.title)}</b> <span class="muted small">· ${t.date} · ${t.doc_id}</span></div>` : "";
+  show("gate", r.gated);
+  if (r.gated) {
+    $("gate").innerHTML = `<b>Type gate:</b> the title contains “${esc(r.gated_word)}” — results lists, lectures of a series and job postings are always NEW. The language model was not needed.`;
+    $("reason").innerHTML = "";
+  } else {
+    const sents = (r.rationale || "").match(/[^.!?。]+[.!?。]+["”']?|[^.!?。]+$/g) || [];
+    const concl = sents.length > 2 ? sents.slice(-2).join(" ").trim() : (r.rationale || "");
+    $("reason").innerHTML = sents.length > 2
+      ? `<span class="muted small" style="font-style:normal">Model's conclusion:</span> “${esc(concl)}”<details style="font-style:normal"><summary class="small">Full reasoning</summary><div class="small">${esc(r.rationale)}</div></details>`
+      : (r.rationale ? `“${esc(r.rationale)}”` : "");
+  }
+  const meta = [r.gated ? "decided by: type gate (rule)" : `decided by: ${r.model}`];
+  if (!r.gated) meta.push(`confidence ${(+r.confidence).toFixed(2)}`, r.from_saved ? `saved answer (${r.latency_s} s when first asked)` : `answered in ${r.latency_s} s`);
+  meta.push(`searched ${r.kb_size.toLocaleString()} earlier announcements`);
+  $("meta").innerHTML = meta.map(m => `<span>${esc(m)}</span>`).join("");
+  const e = S.chosen.example;
+  show("key", !!e);
+  if (e) {
+    const ok = r.decision === e.gold && (e.gold === "NEW" || (r.target && e.gold_target.split("|").includes(r.target)));
+    $("key").innerHTML = `<span>Our answer key: <b>${e.gold}${e.gold_target ? " " + e.gold_target.replace(/\|/g, " or ") : ""}</b></span>
+      <span>This answer: <span class="${ok ? "ok" : "no"}">${ok ? "✓ correct" : "✗ wrong"}</span></span>
+      <span>Best rule method (B4): <b>${e.b4.label}${e.b4.target ? " " + e.b4.target : ""}</b> <span class="${e.b4.correct ? "ok" : "no"}">${e.b4.correct ? "✓" : "✗"}</span></span>`;
+  }
+  $("preview").textContent = r.doc.preview + (r.doc.chars > 700 ? " …" : "");
+  $("relNote").textContent = `Top ${r.related.length} of ${r.kb_size.toLocaleString()} earlier announcements. ` +
+    (r.gated ? "For reference only: the type gate decided." : "C1–C5 are what the model read before deciding.");
+  $("rel").innerHTML = r.related.map((d, i) => `
+    <tr class="${d.is_target ? "hit" : ""}">
+      <td>${i + 1}</td><td>${d.cand ? `<span class="cand">${d.cand}</span>` : ""}</td>
+      <td style="white-space:nowrap">${d.date}</td>
+      <td class="doc"><a href="#" onclick="openDoc('${d.doc_id}');return false" style="color:inherit">${esc(d.title)}</a>
+        ${d.is_target ? `<span class="flag">← ${r.decision === "UPDATE" ? "replaced" : "repeated"}</span>` : ""}<div class="id">${d.doc_id}</div></td>
+      <td>${d.published ? `<span class="st pub">Published in demo</span>` : `<span class="st cur">Current</span>`}</td>
+      <td><div class="bars">${bar("meaning", d.meaning)}${bar("words", d.words)}${bar("title", d.title_sim)}</div></td>
+    </tr>`).join("");
+  const tt = t ? `<br><span class="small muted">and that it ${r.decision === "UPDATE" ? "replaces" : "repeats"} </span><span class="small">${esc(t.title)} (${t.date})</span>` : "";
+  $("question").innerHTML = `The system says <span class="lbl ${r.decision}">${r.decision}</span> — ${SAY[r.decision]}.${tt}<br>Is this correct?`;
+  $("tgt").innerHTML = r.related.map(d => `<option value="${d.doc_id}">${d.cand ? d.cand + " · " : ""}${d.date} · ${esc(d.title)}</option>`).join("");
+}
+
+$("yes").onclick = () => confirmDecision(S.check.decision, S.check.target, false);
+$("no").onclick = () => {
+  show("fixBox");
+  document.querySelector(`input[name=lab][value=${S.check.decision}]`).checked = true;
+  if (S.check.target) $("tgt").value = S.check.target;
+  syncTgt();
+};
+document.querySelectorAll("input[name=lab]").forEach(x => x.onchange = syncTgt);
+function syncTgt() {
+  const lab = document.querySelector("input[name=lab]:checked").value;
+  show("tgtRow", lab !== "NEW");
+  $("tgtLabel").textContent = lab === "UPDATE" ? "Which announcement does it replace?" : "Which announcement already says this?";
+}
+$("confirmFix").onclick = () => {
+  const lab = document.querySelector("input[name=lab]:checked").value;
+  const changed = lab !== S.check.decision || (lab !== "NEW" && $("tgt").value !== S.check.target);
+  confirmDecision(lab, lab === "NEW" ? null : $("tgt").value, changed);
+};
+function confirmDecision(lab, target, corrected) {
+  S.decision = lab; S.target = target;
+  const t = target && tgtOf(target);
+  show("askBox", false); show("confirmedBox");
+  $("confirmedBox").innerHTML = `✓ ${corrected ? "Corrected" : "Confirmed"} by the admin: <span class="lbl ${lab}">${lab}</span>` +
+    (t ? ` — ${lab === "UPDATE" ? "replaces" : "repeats"} <b>${esc(t.title)}</b> (${t.date})` : "") +
+    (corrected ? ` <span class="small">(the system said ${S.check.decision})</span>` : "") +
+    ` <a href="#" id="change" class="small" style="margin-left:8px">change</a>`;
+  $("change").onclick = ev => { ev.preventDefault(); resetAfter(2); go(3); };
+  if (lab === "REDUNDANT") {
+    show("redundantEnd");
+    $("confirmedBox").innerHTML += `<div style="margin-top:6px">Nothing to publish: the announcement above already says this.</div>`;
+    $("change").onclick = ev => { ev.preventDefault(); resetAfter(2); go(3); };
+    return;
+  }
+  $("write").textContent = `Write a draft with ${$("model").value}`;
+  go(4);
+}
+$("restart1").onclick = () => { resetAfter(1); go(1); };
+const LANGS = ["zh", "en"], LANG_NAME = {zh: "繁體中文", en: "English"};
+let lang = "zh";
+function writeLabel() {
+  const has = $("body_" + lang).value.trim();
+  $("write").textContent = `${has ? "Write again" : "Write a draft"} in ${LANG_NAME[lang]} with ${$("model").value}`;
+}
+$("model").onchange = writeLabel;
+document.querySelectorAll(".langtabs button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  document.querySelectorAll(".langtabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("[data-ed]").forEach(x => x.classList.toggle("hidden", x.dataset.ed !== lang));
+  writeLabel();
+});
+function versions() {
+  const v = {};
+  for (const l of LANGS) {
+    const t = $("title_" + l).value.trim(), b = $("body_" + l).value.trim();
+    if (t || b) v[l] = {title: t, body: b};
+  }
+  return v;
+}
+function markLangs() {
+  for (const l of LANGS) {
+    const t = $("title_" + l).value.trim(), b = $("body_" + l).value.trim();
+    $("st" + l).textContent = t && b ? "✓ ready" : t || b ? "incomplete" : "empty";
+    $("st" + l).className = "st " + (t && b ? "pub" : "cur");
+  }
+  const v = versions(), ok = Object.keys(v).length > 0 && Object.values(v).every(x => x.title && x.body);
+  $("next4").disabled = !ok;
+  if (ok) readyToPublish();
+  writeLabel();
+}
+LANGS.forEach(l => ["title_", "body_"].forEach(p => $(p + l).addEventListener("input", markLangs)));
+
+$("write").onclick = async () => {
+  err("err4", ""); $("write").disabled = true; show("writing");
+  const L = lang, t0 = Date.now();
+  $("writing").textContent = `${$("model").value} is writing in ${LANG_NAME[L]}`;
+  $("title_" + L).value = ""; $("body_" + L).value = "";
+  try {
+    const r = await fetch("/api/draft", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({check_id: S.check.check_id, decision: S.decision, target: S.target, model: $("model").value, lang: L})});
+    if (!r.ok) throw new Error((await r.json()).error);
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "";
+    for (;;) {
+      const {done, value} = await rd.read(); if (done) break;
+      buf += dec.decode(value, {stream: true});
+      const lines = buf.split("\n"); buf = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        let d;
+        try { d = JSON.parse(line); }
+        catch { throw new Error("The demo server is running older code. Stop it (Ctrl+C), start it again, then refresh this page."); }
+        $("title_" + L).value = d.title; $("body_" + L).value = d.body;
+        $("body_" + L).scrollTop = $("body_" + L).scrollHeight;
+      }
+    }
+    show("writing", false);
+    $("draftMsg").textContent = `${LANG_NAME[L]} written by ${$("model").value} in ${((Date.now() - t0) / 1000).toFixed(1)} s — edit it if needed.`;
+    if (!$("body_" + L).value.trim()) err("err4", "The model returned an empty draft. Try again or pick another model.");
+  } catch (e) { show("writing", false); err("err4", e.message); }
+  $("write").disabled = false; markLangs();
+};
+function readyToPublish() {
+  const t = S.target && tgtOf(S.target), v = versions();
+  const names = Object.keys(v).map(l => `${LANG_NAME[l]}: <b>${esc(v[l].title)}</b>`).join("<br>");
+  $("plan").innerHTML = `<div>• One announcement is published with the document <b>${esc(S.check.doc.file)}</b> attached, in ${Object.keys(v).length === 2 ? "two languages" : "one language"}:<div style="margin:4px 0 0 14px">${names}</div></div>` +
+    (S.decision === "UPDATE" && t ? `<div>• <b>${esc(t.title)}</b> (${t.date}) is marked <b>replaced</b>: it stays in the history, but the search and the chatbot no longer offer it as the current version.</div>`
+                                  : `<div>• Nothing is replaced: it is a <span class="lbl NEW">NEW</span> announcement.</div>`) +
+    `<div class="small muted">The scraped announcements are never edited; every change is logged and can be undone on the board.</div>`;
+}
+
+$("publish").onclick = async () => {
+  $("publish").disabled = true;
+  try {
+    const r = await api("/api/publish", {check_id: S.check.check_id, decision: S.decision, target: S.target, versions: versions()});
+    S.published = r.doc_id;
+    show("success"); show("nav5", false);
+    $("success").innerHTML = `✓ Published as <b>${r.doc_id}</b>. <a href="#" id="toBoard">See it on the announcement board →</a>
+      <div class="row" style="margin-top:10px"><button class="ghost" id="restart2">Upload another document</button></div>`;
+    $("toBoard").onclick = ev => { ev.preventDefault(); tab("board"); };
+    $("restart2").onclick = () => { resetAfter(1); go(1); S.chosen = null; $("go").disabled = true;
+      document.querySelectorAll(".ex").forEach(x => x.classList.remove("sel")); };
+    refreshBoard();
+  } catch (e) { $("pubMsg").textContent = e.message; $("publish").disabled = false; }
+};
+
+function tab(which) {
+  $("tabNew").classList.toggle("on", which === "new"); $("tabBoard").classList.toggle("on", which === "board");
+  show("pageNew", which === "new"); show("pageBoard", which === "board");
+  if (which === "board") refreshBoard(true);
+  window.scrollTo({top: 0});
+}
+$("tabNew").onclick = () => tab("new"); $("tabBoard").onclick = () => tab("board");
+let qTimer; $("q").oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => refreshBoard(), 250); };
+
+function item(d) {
+  const cls = d.published ? "pub" : d.replaced_by ? "rep" : "";
+  const status = d.published ? `<span class="st pub">${d.decision === "UPDATE" ? "Published · update" : "Published · new"}</span>`
+    : d.replaced_by ? `<span class="st rep">Replaced</span>` : `<span class="st cur">Current</span>`;
+  return `<div class="bi ${cls}" data-id="${d.doc_id}" onclick="openDoc('${d.doc_id}')">
+    <span class="d">${d.date}</span>
+    <span><span class="tt">${esc(d.title)}</span>${(d.langs || []).map(l => ` <span class="tag">${l === "zh" ? "中文" : "EN"}</span>`).join("")}${d.replaced_by ? `<div class="by">replaced by ${esc(d.replaced_by_title || d.replaced_by)}</div>` : ""}</span>
+    ${status}</div>`;
+}
+async function refreshBoard(flash) {
+  const q = $("q").value.trim();
+  const b = await api("/api/board?q=" + encodeURIComponent(q));
+  const nPub = b.changed.filter(d => d.published).length;
+  $("nChanged").textContent = nPub; show("nChanged", nPub > 0);
+  $("stats").innerHTML = `<div class="stat"><b>${b.total.toLocaleString()}</b><span class="small muted">announcements</span></div>
+    <div class="stat"><b>${b.current.toLocaleString()}</b><span class="small muted">current</span></div>
+    <div class="stat"><b>${(b.total - b.current).toLocaleString()}</b><span class="small muted">replaced</span></div>
+    <div class="stat"><b>${nPub}</b><span class="small muted">published in this demo</span></div>`;
+  show("changedCard", b.changed.length > 0);
+  $("changed").innerHTML = b.changed.map(item).join("");
+  $("latestTitle").textContent = q ? `Titles containing “${q}”` : "Latest announcements";
+  $("latest").innerHTML = b.latest.map(item).join("") || `<div class="muted small">Nothing found.</div>`;
+  if (flash && S.published) document.querySelectorAll(`.bi[data-id="${S.published}"]`).forEach(x => x.classList.add("flash"));
+  const h = await api("/api/history"); $("undo").disabled = !h.length;
+}
+async function openDoc(id) {
+  const d = await api("/api/doc?id=" + encodeURIComponent(id));
+  $("modalBox").innerHTML = `<div class="small muted">${d.date} · ${d.doc_id} ${d.published ? '· <span class="st pub">Published in this demo</span>' : ""} ${d.replaced_by ? '· <span class="st rep">Replaced</span>' : ""}</div>
+    <h2 style="margin:6px 0 4px">${esc(d.title)}</h2>
+    ${d.replaced_by ? `<div class="small" style="color:var(--bad)">Replaced by: ${esc(d.replaced_by_title || d.replaced_by)}</div>` : ""}
+    ${d.versions ? Object.entries(d.versions).map(([l, v]) => `<div class="vhead">${l === "zh" ? "繁體中文" : "English"}</div><h3 style="margin:4px 0">${esc(v.title)}</h3><pre>${esc(v.body)}</pre>`).join("")
+                 : `<pre>${esc(d.text || "(no text)")}</pre>`}
+    ${d.attachments.length ? `<div class="small muted">Attachment: ${d.attachments.map(esc).join(", ")}</div>` : ""}
+    ${d.url ? `<div class="small"><a href="${esc(d.url)}" target="_blank">Open on the OIR website ↗</a></div>` : ""}
+    <div style="text-align:right;margin-top:12px"><button class="ghost" onclick="show('modal', false)">Close</button></div>`;
+  show("modal");
+}
+$("modal").onclick = e => { if (e.target.id === "modal") show("modal", false); };
+$("undo").onclick = async () => { await api("/api/undo", {}); S.published = null; refreshBoard(); };
+$("reset").onclick = async () => { await api("/api/reset", {}); S.published = null; refreshBoard(); };
+
+init().catch(e => err("err1", "Cannot reach the demo server: " + e.message));
+</script>
+</body>
+</html>
