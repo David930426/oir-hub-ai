@@ -1,7 +1,7 @@
 {
   "model": "llama3.2:3b",
-  "minutes": 2.5,
-  "started": "2026-12-03T20:55:49",
-  "finished": "2026-12-03T20:58:20",
-  "run_folder": "20261203_205635_llama3.2-3b"
+  "minutes": 27.2,
+  "started": "2026-12-08T23:40:40",
+  "finished": "2026-12-09T00:07:50",
+  "run_folder": "20261209_000603_llama3.2-3b"
 }

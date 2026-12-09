@@ -1,7 +1,7 @@
 {
   "model": "phi4-mini",
-  "minutes": 85.3,
-  "started": "2026-12-03T19:30:32",
-  "finished": "2026-12-03T20:55:49",
-  "run_folder": "20261203_205402_phi4-mini"
+  "minutes": 21.8,
+  "started": "2026-12-08T23:18:53",
+  "finished": "2026-12-08T23:40:40",
+  "run_folder": "20261208_233854_phi4-mini"
 }

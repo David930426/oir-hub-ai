@@ -1,7 +1,7 @@
 {
   "model": "qwen3:4b",
-  "minutes": 158.2,
-  "started": "2026-12-03T16:52:19",
-  "finished": "2026-12-03T19:30:32",
-  "run_folder": "20261203_192844_qwen3-4b"
+  "minutes": 37.7,
+  "started": "2026-12-08T22:41:12",
+  "finished": "2026-12-08T23:18:53",
+  "run_folder": "20261208_231707_qwen3-4b"
 }
