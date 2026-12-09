@@ -7,5 +7,11 @@
   "python": "3.12.10",
   "torch_cuda": true,
   "ollama": "0.40.18",
-  "recorded": "2026-12-02T21:59:30"
+  "recorded": "2026-12-02T21:59:30",
+  "ollama_ps": {
+    "qwen3:4b": "NAME ID SIZE PROCESSOR CONTEXT\nqwen3:4b 359d7dd4bcda 5.1 GB 100% GPU 16384",
+    "phi4-mini": "NAME ID SIZE PROCESSOR CONTEXT\nphi4-mini:latest 78fad5d182a7 4.8 GB 100% GPU 16384",
+    "llama3.2:3b": "NAME ID SIZE PROCESSOR CONTEXT\nllama3.2:3b a80c4f17acd5 4.1 GB 100% GPU 16384"
+  },
+  "ollama_ps_note": "recorded on 2026-12-09 after the runs (copied runs had none), same models and context size 16384"
 }

@@ -70,7 +70,7 @@ def hardware():
     return {"cpu": cpu_name(), "cpu_cores": cores, "ram_gb": ram, "gpu": gpu or "none found",
             "os": f"{platform.system()} {platform.release()} ({platform.version()})",
             "python": platform.python_version(), "torch_cuda": cuda,
-            "ollama": sh(["ollama", "--version"]).replace("ollama version is ", ""),
+            "ollama": (sh(["ollama", "--version"]).replace("ollama version is ", "").splitlines() or [""])[0],
             "recorded": datetime.now().isoformat(timespec="seconds")}
 
 

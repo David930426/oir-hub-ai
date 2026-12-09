@@ -30,19 +30,21 @@ ORDER = ["B0", "B1", "B2", "B3", "B4", "B5", "M1", "M2", "M3", "M4", "M5"]
 
 
 def load(person_dir, model_dir):
-    rows = {}
+    rows, calls = {}, {}
     with open(model_dir / "predictions.csv", encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
-            if r["split"] != "test":
-                continue
             code = r["condition"].split()[0]
             info = json.loads(r["info"] or "{}")
+            if info.get("latency_s"):  # M4/M5 can reuse M2's identical call (same case, same time): count it once
+                calls[r["split"], r["case_id"], info["latency_s"]] = info["latency_s"]
+            if r["split"] != "test":
+                continue
             rows[code, r["case_id"]] = {"ok": r["result"].startswith("CORRECT"),
                                         "answer": (r["pred"], r["pred_target"]),
                                         "latency": info.get("latency_s"), "json": info.get("json")}
     run_info = json.loads((model_dir / "run_info.json").read_text(encoding="utf-8")) \
         if (model_dir / "run_info.json").exists() else {}
-    return rows, run_info
+    return rows, {**run_info, "llm_minutes": round(sum(calls.values()) / 60, 1)}
 
 
 def main():
@@ -69,7 +71,7 @@ def main():
     for n in names:
         h = hw[n]
         L.append(f"| {n} | {h.get('cpu', '?')} {h.get('cpu_cores', '')} | {h.get('ram_gb', '?')} GB | {h.get('gpu', '?')} | "
-                 f"{h.get('os', '?').split(' (')[0]} | {h.get('ollama', '?')} |")
+                 f"{h.get('os', '?').split(' (')[0]} | {str(h.get('ollama', '?')).splitlines()[0] if h.get('ollama') else '?'} |")
     ran_on = []
     for n in names:
         for m, ps in hw[n].get("ollama_ps", {}).items():
@@ -79,16 +81,24 @@ def main():
         L += ["", "Where the model ran (from `ollama ps`): " + "; ".join(ran_on) + "."]
 
     # The rule methods (B0-B5) do not use the LLM: on the same input files they give the same
-    # answers on every laptop. If they differ, that laptop read different inputs, and its LLM
-    # accuracy is not comparable either (its speed still is).
+    # answers on every laptop. B0, B1, B3 and B5 are pure text rules and must match exactly; if
+    # they differ, that laptop read different inputs and its LLM accuracy is not comparable either
+    # (its speed still is). B2 (e5) and B4 (reranker) run small neural models, whose float rounding
+    # differs a little between an NVIDIA GPU, a CPU and an Apple chip: on a near-tie between two
+    # almost identical old bulletins they can pick the other one. A few such cases are fine.
+    TEXT_RULES, NEURAL_RULES, NEURAL_OK = ("B0", "B1", "B3", "B5"), ("B2", "B4"), 3
     ref_any = next((data[k] for k in data if k[0] == args.reference), None)
-    bad = {}
+    bad, ties = {}, {}
     if ref_any:
         for (n, m), rows in data.items():
-            diff = sum(1 for (c, cid), v in rows.items() if c.startswith("B") and (c, cid) in ref_any
-                       and v["answer"] != ref_any[c, cid]["answer"])
-            if diff:
-                bad[n, m] = diff
+            diff = [(c, cid) for (c, cid), v in rows.items() if c.startswith("B") and (c, cid) in ref_any
+                    and v["answer"] != ref_any[c, cid]["answer"]]
+            text = [d for d in diff if d[0] in TEXT_RULES]
+            neural = [d for d in diff if d[0] in NEURAL_RULES]
+            if text or len(neural) > NEURAL_OK:
+                bad[n, m] = len(diff)
+            elif neural:
+                ties[n, m] = neural
     L += ["", "## Data check\n"]
     if bad:
         L += [f"**Not comparable:** the rule methods (B0-B5) give different answers than on {args.reference}'s "
@@ -96,8 +106,12 @@ def main():
               "must not be used; their speed can be. Fix: see TEAM_GUIDE.md, 'If team_run.py stops'.\n",
               *[f"- {n} / {m}: {k} rule answers differ" for (n, m), k in sorted(bad.items())]]
     else:
-        L.append(f"OK: the rule methods (B0-B5) give the same answers on every laptop as on {args.reference}'s, "
-                 "so all laptops read the same input files.")
+        L.append(f"OK: the text rules (B0, B1, B3, B5) give exactly the same answers on every laptop as on "
+                 f"{args.reference}'s, so all laptops read the same input files.")
+    if ties:
+        L += ["", "Neural rules (B2 e5, B4 reranker): a few answers differ because of float rounding on a "
+              "near-tie between two almost identical old bulletins (different GPU or chip). Not a data problem:"]
+        L += [f"- {n} / {m}: " + ", ".join(f"{c} {cid}" for c, cid in d) for (n, m), d in sorted(ties.items())]
 
     for m in models:
         who = [n for n in names if (n, m) in data]
@@ -111,8 +125,12 @@ def main():
                 L.append(f"| {code} | " + " | ".join(cells) + " |")
 
     L += ["", "## 3 Speed\n",
-          "Median seconds per LLM answer (M2, every test case calls the LLM) and the whole run.py run.\n",
-          "| model | who | M2 median s | M2 slowest 10% s | valid JSON (M2) | whole run, minutes |", "|---|---|---|---|---|---|"]
+          "Median seconds per LLM answer (M2, every test case calls the LLM). *LLM minutes* adds up the measured time "
+          "of every LLM call of the run (M1-M5, dev and test, each call once). A call reused from the cache keeps the "
+          "time measured when that laptop first made it, so this column is fair on every laptop. *Wall-clock minutes* "
+          "is how long team_run.py took this time: shorter when saved answers were reused (a rerun).\n",
+          "| model | who | M2 median s | M2 slowest 10% s | valid JSON (M2) | LLM minutes | wall-clock minutes |",
+          "|---|---|---|---|---|---|---|"]
     for m in models:
         for n in names:
             if (n, m) not in data:
@@ -121,8 +139,8 @@ def main():
             lat = [v["latency"] for v in m2 if v["latency"] is not None]
             valid = sum(v["json"] == "valid" for v in m2)
             L.append(f"| {m} | {n} | {np.median(lat):.1f} | {np.percentile(lat, 90):.1f} | "
-                     f"{100 * valid / len(m2):.1f}% | {info[n, m].get('minutes', '–')} |" if lat else
-                     f"| {m} | {n} | – | – | – | {info[n, m].get('minutes', '–')} |")
+                     f"{100 * valid / len(m2):.1f}% | {info[n, m]['llm_minutes']} | {info[n, m].get('minutes', '–')} |" if lat else
+                     f"| {m} | {n} | – | – | – | – | {info[n, m].get('minutes', '–')} |")
 
     L += ["", f"## 4 Reproducibility: same answer as {args.reference}?\n",
           "Same answer = same label and same old bulletin. At temperature 0 a model should answer the same on "
