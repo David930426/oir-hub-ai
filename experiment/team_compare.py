@@ -70,7 +70,7 @@ def main():
          "## 1 The laptops\n", "| who | CPU | RAM | GPU | OS | Ollama |", "|---|---|---|---|---|---|"]
     for n in names:
         h = hw[n]
-        L.append(f"| {n} | {h.get('cpu', '?')} {h.get('cpu_cores', '')} | {h.get('ram_gb', '?')} GB | {h.get('gpu', '?')} | "
+        L.append(f"| {n} | {h.get('cpu', '?')} {h.get('cpu_cores', '')} | {h.get('ram_gb', '?')} GB" + (f" ({h['ram_modules']})" if h.get('ram_modules') else "") + f" | {h.get('gpu', '?')} | "
                  f"{h.get('os', '?').split(' (')[0]} | {str(h.get('ollama', '?')).splitlines()[0] if h.get('ollama') else '?'} |")
     ran_on = []
     for n in names:

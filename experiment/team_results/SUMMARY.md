@@ -7,7 +7,7 @@ Made by `team_compare.py`. Test split, 120 cases, answer key labels_oir_total.cs
 | who | CPU | RAM | GPU | OS | Ollama |
 |---|---|---|---|---|---|
 | clau | 12th Gen Intel(R) Core(TM) i7-12650H 10 cores / 16 threads | 15.6 GB | NVIDIA GeForce RTX 3050 Laptop GPU, 4096 MiB, 592.00 | Windows 10 | 0.40.21 |
-| david | 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz 4 cores / 8 threads | 23.7 GB | NVIDIA GeForce RTX 3070 Laptop GPU, 8192 MiB, 592.00 | Windows 11 | 0.40.18 |
+| david | 11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz 4 cores / 8 threads | 24.0 GB (8 GB + 16 GB) | NVIDIA GeForce RTX 3070 Laptop GPU, 8192 MiB, 592.00 | Windows 11 | 0.40.18 |
 | val | Apple M4 10 cores / 10 threads | 24.0 GB | Apple Silicon GPU (Metal, shares the RAM) | Darwin 24.5.0 | 0.40.19 |
 
 Where the model ran (from `ollama ps`): clau / qwen3:4b: 56%/44% CPU/GPU; clau / phi4-mini: 57%/43% CPU/GPU; clau / llama3.2:3b: 46%/54% CPU/GPU; david / qwen3:4b: 100% GPU; david / phi4-mini: 100% GPU; david / llama3.2:3b: 100% GPU; val / qwen3:4b: 100% GPU; val / phi4-mini: 100% GPU; val / llama3.2:3b: 100% GPU.

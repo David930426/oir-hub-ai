@@ -1,7 +1,7 @@
 {
   "cpu": "11th Gen Intel(R) Core(TM) i7-11370H @ 3.30GHz",
   "cpu_cores": "4 cores / 8 threads",
-  "ram_gb": 23.7,
+  "ram_gb": 24.0,
   "gpu": "NVIDIA GeForce RTX 3070 Laptop GPU, 8192 MiB, 592.00",
   "os": "Windows 11 (10.0.26320)",
   "python": "3.12.10",
@@ -13,5 +13,6 @@
     "phi4-mini": "NAME ID SIZE PROCESSOR CONTEXT\nphi4-mini:latest 78fad5d182a7 4.8 GB 100% GPU 16384",
     "llama3.2:3b": "NAME ID SIZE PROCESSOR CONTEXT\nllama3.2:3b a80c4f17acd5 4.1 GB 100% GPU 16384"
   },
-  "ollama_ps_note": "recorded on 2026-12-09 after the runs (copied runs had none), same models and context size 16384"
+  "ollama_ps_note": "recorded on 2026-12-09 after the runs (copied runs had none), same models and context size 16384",
+  "ram_modules": "8 GB + 16 GB"
 }
